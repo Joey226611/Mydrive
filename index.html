@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MyDrive</title>
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #f3f3f3;
+}
+
+header {
+    background: #0078d4;
+    color: white;
+    padding: 15px;
+    font-size: 20px;
+}
+
+.container {
+    padding: 20px;
+}
+
+.upload-box {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.file-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 150px);
+    gap: 15px;
+}
+
+.file {
+    background: white;
+    padding: 10px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+button {
+    background: #0078d4;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #005fa3;
+}
+</style>
+</head>
+<body>
+
+<header>☁️ MyDrive</header>
+
+<div class="container">
+
+<div class="upload-box">
+    <input type="file" id="fileInput">
+    <button onclick="uploadFile()">Upload</button>
+</div>
+
+<div class="file-list" id="fileList"></div>
+
+</div>
+
+<script>
+let files = JSON.parse(localStorage.getItem("files") || "[]");
+
+function saveFiles() {
+    localStorage.setItem("files", JSON.stringify(files));
+}
+
+function uploadFile() {
+    const input = document.getElementById("fileInput");
+    const file = input.files[0];
+
+    if (!file) return alert("Select a file!");
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        files.push({
+            name: file.name,
+            data: e.target.result
+        });
+        saveFiles();
+        renderFiles();
+    };
+    reader.readAsDataURL(file);
+}
+
+function deleteFile(index) {
+    files.splice(index, 1);
+    saveFiles();
+    renderFiles();
+}
+
+function renderFiles() {
+    const list = document.getElementById("fileList");
+    list.innerHTML = "";
+
+    files.forEach((file, index) => {
+        const div = document.createElement("div");
+        div.className = "file";
+
+        div.innerHTML = `
+            <p>${file.name}</p>
+            <a href="${file.data}" download="${file.name}">
+                <button>Download</button>
+            </a>
+            <br><br>
+            <button onclick="deleteFile(${index})">Delete</button>
+        `;
+
+        list.appendChild(div);
+    });
+}
+
+renderFiles();
+</script>
+
+</body>
+</html>
